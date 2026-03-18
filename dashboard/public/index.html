@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mineflayer Control Room</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              sand: '#e8d7b8',
+              bark: '#5a3b25',
+              moss: '#718355',
+              ember: '#c16630',
+              slatepine: '#23312b'
+            },
+            boxShadow: {
+              panel: '0 20px 60px rgba(17, 24, 39, 0.18)'
+            }
+          }
+        }
+      }
+    </script>
+  </head>
+  <body class="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(232,215,184,0.65),_transparent_45%),linear-gradient(180deg,#f7f1e3_0%,#dfd0ae_48%,#b7a07b_100%)] text-slate-900">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <header class="mb-8 rounded-[28px] border border-white/50 bg-white/75 p-6 shadow-panel backdrop-blur">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.25em] text-ember">Mineflayer Dashboard</p>
+            <h1 class="mt-2 text-4xl font-black tracking-tight text-slatepine">Bot Control Room</h1>
+            <p class="mt-3 max-w-2xl text-sm text-slate-700">Live bot status, chest-area settings, and quick worker controls from one panel.</p>
+          </div>
+          <div class="rounded-2xl bg-slatepine px-4 py-3 text-sm text-white">
+            <div class="font-semibold">Bun Frontend</div>
+            <div class="text-white/70">Polling local API every 2 seconds</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+        <section class="space-y-6">
+          <div class="rounded-[28px] border border-white/50 bg-white/80 p-6 shadow-panel backdrop-blur">
+            <div class="mb-5 flex items-center justify-between">
+              <div>
+                <h2 class="text-2xl font-bold text-slatepine">Workers</h2>
+                <p class="text-sm text-slate-600">Connection state, current action, inventory, and quick commands.</p>
+              </div>
+              <button id="refreshButton" class="rounded-full bg-slatepine px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">Refresh now</button>
+            </div>
+            <div id="botsGrid" class="grid gap-4"></div>
+          </div>
+        </section>
+
+        <aside class="space-y-6">
+          <div class="rounded-[28px] border border-white/50 bg-white/80 p-6 shadow-panel backdrop-blur">
+            <h2 class="text-2xl font-bold text-slatepine">Settings</h2>
+            <p class="mt-1 text-sm text-slate-600">These changes apply live to the running bots.</p>
+
+            <form id="configForm" class="mt-6 space-y-4">
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-700">Player Username</span>
+                <input name="playerUsername" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none ring-0 transition focus:border-ember" />
+              </label>
+
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-700">Delivery Amount</span>
+                <input name="deliveryAmount" type="number" min="1" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-ember" />
+              </label>
+
+              <div class="grid grid-cols-2 gap-4">
+                <label class="block">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Chest X</span>
+                  <input name="chestX" type="number" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-ember" />
+                </label>
+                <label class="block">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Chest Y</span>
+                  <input name="chestY" type="number" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-ember" />
+                </label>
+                <label class="block">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Chest Z</span>
+                  <input name="chestZ" type="number" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-ember" />
+                </label>
+                <label class="block">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Search Radius</span>
+                  <input name="searchRadius" type="number" min="1" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-ember" />
+                </label>
+              </div>
+
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-700">Arrive Range</span>
+                <input name="arriveRange" type="number" min="1" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-ember" />
+              </label>
+
+              <button class="w-full rounded-2xl bg-ember px-4 py-3 font-semibold text-white transition hover:brightness-110">Save live settings</button>
+            </form>
+          </div>
+
+          <div class="rounded-[28px] border border-white/50 bg-slatepine p-6 text-white shadow-panel">
+            <h2 class="text-2xl font-bold">Notes</h2>
+            <ul class="mt-4 space-y-2 text-sm text-white/80">
+              <li>Dashboard reads from the local bot API on port <code>3001</code>.</li>
+              <li>Use pause/resume per bot while you debug mining behavior.</li>
+              <li>Tool runs ask the worker to go to the chest area and restock.</li>
+            </ul>
+            <div id="statusMessage" class="mt-4 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/90">Waiting for data…</div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
